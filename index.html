@@ -28,9 +28,7 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
     /* Login */
-    .login-wrap {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .login-card {
       width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
       border-radius: 22px; padding: 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.06);
@@ -95,7 +93,7 @@
     .status-bar { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
     .card-actions { display: flex; gap: 8px; margin-top: 12px; }
 
-    /* Modal / Drawer */
+    /* Drawer */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(18,15,20,0.6); z-index: 50;
       display: flex; justify-content: flex-end;
@@ -209,6 +207,10 @@
 
       <!-- PACKAGES (ADMIN ONLY) -->
       <section id="tab-packages" class="hidden">
+        <div class="filters">
+          <strong>Paquetes de Tratamiento</strong>
+          <button class="primary" onclick="openPackageDrawer()">+ Nuevo paquete</button>
+        </div>
         <div class="grid" id="packagesGrid"></div>
       </section>
 
@@ -223,6 +225,10 @@
 
       <!-- CEDIS (ADMIN ONLY) -->
       <section id="tab-cedis" class="hidden">
+        <div class="filters">
+          <strong>Sucursales CEDIS</strong>
+          <button class="primary" onclick="openCedisDrawer()">+ Nuevo CEDIS</button>
+        </div>
         <div class="grid" id="cedisGrid"></div>
       </section>
     </main>
@@ -250,6 +256,51 @@
         <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
           <button type="button" onclick="closeProductDrawer()">Cancelar</button>
           <button type="submit" class="primary">Guardar en D1</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PACKAGE DRAWER -->
+  <div id="packageModal" class="modal-bg hidden">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="pkgModalTitle">Nuevo paquete</h2>
+        <button onclick="closePackageDrawer()">Cerrar</button>
+      </div>
+      <form onsubmit="savePackage(event)">
+        <input type="hidden" id="pkg_id" />
+        <div class="field"><label>Nombre del paquete</label><input id="pkg_name" placeholder="Ej. Paquete 3 — Bienestar Total" required /></div>
+        <div class="field"><label>Descripción</label><textarea id="pkg_desc"></textarea></div>
+        <div class="two">
+          <div class="field"><label>Precio regular MXN</label><input id="pkg_reg" type="number" step="0.01" required /></div>
+          <div class="field"><label>Precio paquete MXN</label><input id="pkg_price" type="number" step="0.01" required /></div>
+        </div>
+        <div class="field"><label>IDs de productos (separados por coma)</label><input id="pkg_products" placeholder="prod-001, prod-002" /></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" onclick="closePackageDrawer()">Cancelar</button>
+          <button type="submit" class="primary">Guardar paquete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CEDIS DRAWER -->
+  <div id="cedisModal" class="modal-bg hidden">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="cedisModalTitle">Nuevo CEDIS</h2>
+        <button onclick="closeCedisDrawer()">Cerrar</button>
+      </div>
+      <form onsubmit="saveCedis(event)">
+        <input type="hidden" id="c_id" />
+        <div class="field"><label>Nombre de la sucursal</label><input id="c_name" placeholder="Ej. CEDIS Puebla" required /></div>
+        <div class="field"><label>Dirección completa</label><textarea id="c_address" required></textarea></div>
+        <div class="field"><label>Horarios</label><input id="c_hours" placeholder="Lun–Vie 9:00–18:00" /></div>
+        <div class="field"><label>Teléfono</label><input id="c_phone" placeholder="222-123-4567" /></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" onclick="closeCedisDrawer()">Cancelar</button>
+          <button type="submit" class="primary">Guardar CEDIS</button>
         </div>
       </form>
     </div>
@@ -463,6 +514,7 @@
       }).join('');
     }
 
+    // --- PRODUCTS ---
     function renderProducts() {
       document.getElementById('productsGrid').innerHTML = (state.products || []).map(p => `
         <div class="card">
@@ -478,7 +530,6 @@
         </div>
       `).join('');
     }
-
     function openProductDrawer() {
       document.getElementById("prodModalTitle").textContent = "Nuevo producto";
       ["p_id","p_name","p_sku","p_price","p_image","p_short","p_desc","p_ing","p_usage"].forEach(id => document.getElementById(id).value = "");
@@ -498,7 +549,6 @@
       document.getElementById("productModal").classList.remove("hidden");
     }
     function closeProductDrawer() { document.getElementById("productModal").classList.add("hidden"); }
-
     async function saveProduct(e) {
       e.preventDefault();
       const body = {
@@ -512,20 +562,120 @@
         ingredients: document.getElementById("p_ing").value,
         usage: document.getElementById("p_usage").value
       };
-      const res = await fetch(`${API_BASE}/api/products`, {
-        method: "POST", headers: authHeaders(), body: JSON.stringify(body)
-      });
+      const res = await fetch(`${API_BASE}/api/products`, { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
       if (!res.ok) return alert("No autorizado o error al guardar.");
-      closeProductDrawer();
-      loadAll();
+      closeProductDrawer(); loadAll();
     }
-
     async function deleteProduct(id) {
       if (!confirm("¿Ocultar este producto del catálogo?")) return;
       await fetch(`${API_BASE}/api/products/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
       loadAll();
     }
 
+    // --- PACKAGES ---
+    function renderPackages() {
+      document.getElementById('packagesGrid').innerHTML = (state.packages || []).map(pkg => `
+        <div class="card">
+          <h3 style="margin-bottom:6px;">${pkg.name}</h3>
+          <p class="muted" style="margin-bottom:10px;">${pkg.description || ''}</p>
+          <div class="muted" style="text-decoration:line-through;">Regular: $${Number(pkg.regular_price || 0).toLocaleString('es-MX')}</div>
+          <div class="price">Paquete: $${Number(pkg.package_price || 0).toLocaleString('es-MX')} MXN (Ahorro $${pkg.savings})</div>
+          <div class="card-actions">
+            <button onclick='editPackage(${JSON.stringify(pkg).replace(/'/g, "&apos;")})'>Editar</button>
+            <button class="danger" onclick="deletePackage('${pkg.id}')">Ocultar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function openPackageDrawer() {
+      document.getElementById("pkgModalTitle").textContent = "Nuevo paquete";
+      ["pkg_id","pkg_name","pkg_desc","pkg_reg","pkg_price","pkg_products"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("packageModal").classList.remove("hidden");
+    }
+    function editPackage(pkg) {
+      document.getElementById("pkgModalTitle").textContent = "Editar paquete";
+      document.getElementById("pkg_id").value = pkg.id;
+      document.getElementById("pkg_name").value = pkg.name || "";
+      document.getElementById("pkg_desc").value = pkg.description || "";
+      document.getElementById("pkg_reg").value = pkg.regular_price || 0;
+      document.getElementById("pkg_price").value = pkg.package_price || 0;
+      let ids = [];
+      try { ids = JSON.parse(pkg.product_ids_json || "[]"); } catch {}
+      document.getElementById("pkg_products").value = ids.join(", ");
+      document.getElementById("packageModal").classList.remove("hidden");
+    }
+    function closePackageDrawer() { document.getElementById("packageModal").classList.add("hidden"); }
+    async function savePackage(e) {
+      e.preventDefault();
+      const ids = document.getElementById("pkg_products").value.split(",").map(s => s.trim()).filter(Boolean);
+      const body = {
+        id: document.getElementById("pkg_id").value || undefined,
+        name: document.getElementById("pkg_name").value,
+        description: document.getElementById("pkg_desc").value,
+        regular_price: Number(document.getElementById("pkg_reg").value),
+        package_price: Number(document.getElementById("pkg_price").value),
+        product_ids: ids
+      };
+      const res = await fetch(`${API_BASE}/api/packages`, { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
+      if (!res.ok) return alert("No autorizado o error al guardar paquete.");
+      closePackageDrawer(); loadAll();
+    }
+    async function deletePackage(id) {
+      if (!confirm("¿Ocultar este paquete?")) return;
+      await fetch(`${API_BASE}/api/packages/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
+      loadAll();
+    }
+
+    // --- CEDIS ---
+    function renderCedis() {
+      document.getElementById('cedisGrid').innerHTML = (state.cedis || []).map(c => `
+        <div class="card">
+          <h3 style="margin-bottom:6px;">${c.name}</h3>
+          <p class="muted" style="margin-bottom:6px;">${c.address || ''}</p>
+          <div class="muted">${c.hours || ''}</div>
+          <div class="muted" style="margin-top:4px;">Tel: ${c.phone || ''}</div>
+          <div class="card-actions">
+            <button onclick='editCedis(${JSON.stringify(c).replace(/'/g, "&apos;")})'>Editar</button>
+            <button class="danger" onclick="deleteCedis('${c.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function openCedisDrawer() {
+      document.getElementById("cedisModalTitle").textContent = "Nuevo CEDIS";
+      ["c_id","c_name","c_address","c_hours","c_phone"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("cedisModal").classList.remove("hidden");
+    }
+    function editCedis(c) {
+      document.getElementById("cedisModalTitle").textContent = "Editar CEDIS";
+      document.getElementById("c_id").value = c.id;
+      document.getElementById("c_name").value = c.name || "";
+      document.getElementById("c_address").value = c.address || "";
+      document.getElementById("c_hours").value = c.hours || "";
+      document.getElementById("c_phone").value = c.phone || "";
+      document.getElementById("cedisModal").classList.remove("hidden");
+    }
+    function closeCedisDrawer() { document.getElementById("cedisModal").classList.add("hidden"); }
+    async function saveCedis(e) {
+      e.preventDefault();
+      const body = {
+        id: document.getElementById("c_id").value || undefined,
+        name: document.getElementById("c_name").value,
+        address: document.getElementById("c_address").value,
+        hours: document.getElementById("c_hours").value,
+        phone: document.getElementById("c_phone").value
+      };
+      const res = await fetch(`${API_BASE}/api/cedis`, { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
+      if (!res.ok) return alert("No autorizado o error al guardar CEDIS.");
+      closeCedisDrawer(); loadAll();
+    }
+    async function deleteCedis(id) {
+      if (!confirm("¿Eliminar esta sucursal CEDIS?")) return;
+      await fetch(`${API_BASE}/api/cedis/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
+      loadAll();
+    }
+
+    // --- BANNERS ---
     function openBannerDrawer() { document.getElementById("bannerModal").classList.remove("hidden"); }
     function closeBannerDrawer() { document.getElementById("bannerModal").classList.add("hidden"); }
     async function saveBanner(e) {
@@ -538,25 +688,10 @@
         media_url: document.getElementById("b_media_url").value,
         target_id: document.getElementById("b_target_id").value
       };
-      const res = await fetch(`${API_BASE}/api/banners`, {
-        method: "POST", headers: authHeaders(), body: JSON.stringify(body)
-      });
+      const res = await fetch(`${API_BASE}/api/banners`, { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
       if (!res.ok) return alert("No autorizado o error al guardar banner.");
-      closeBannerDrawer();
-      loadAll();
+      closeBannerDrawer(); loadAll();
     }
-
-    function renderPackages() {
-      document.getElementById('packagesGrid').innerHTML = (state.packages || []).map(pkg => `
-        <div class="card">
-          <h3 style="margin-bottom:6px;">${pkg.name}</h3>
-          <p class="muted" style="margin-bottom:10px;">${pkg.description || ''}</p>
-          <div class="muted" style="text-decoration:line-through;">Regular: $${Number(pkg.regular_price || 0).toLocaleString('es-MX')}</div>
-          <div class="price">Paquete: $${Number(pkg.package_price || 0).toLocaleString('es-MX')} MXN</div>
-        </div>
-      `).join('');
-    }
-
     function renderBanners() {
       document.getElementById('bannersGrid').innerHTML = (state.banners || []).length
         ? state.banners.map(b => `
@@ -567,17 +702,6 @@
             <p class="muted">${b.subtitle || ''}</p>
           </div>`).join('')
         : '<div class="card muted">Aún no hay banners. Crea el primero con "+ Nuevo banner / Live".</div>';
-    }
-
-    function renderCedis() {
-      document.getElementById('cedisGrid').innerHTML = (state.cedis || []).map(c => `
-        <div class="card">
-          <h3 style="margin-bottom:6px;">${c.name}</h3>
-          <p class="muted" style="margin-bottom:6px;">${c.address}</p>
-          <div class="muted">${c.hours || ''}</div>
-          <div class="muted" style="margin-top:4px;">Tel: ${c.phone || ''}</div>
-        </div>
-      `).join('');
     }
 
     initApp();
