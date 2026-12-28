@@ -1,0 +1,236 @@
+{
+  "meta": {
+    "brand": "ismerely",
+    "version": "1.0.0",
+    "currency": "MXN",
+    "updatedAt": "2026-12-28T16:00:00Z"
+  },
+  "live": {
+    "active": true,
+    "title": "Lanzamiento de Línea Bienestar 2027",
+    "platform": "youtube",
+    "url": "https://www.youtube.com/embed/jfKfPfyJRdk",
+    "scheduledAt": "2026-12-28T19:00:00Z"
+  },
+  "banners": [
+    {
+      "id": "bnr-01",
+      "title": "Descubre tu Bienestar",
+      "subtitle": "Suplementos naturistas para tu rutina diaria",
+      "mediaType": "image",
+      "mediaUrl": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=1080&q=80",
+      "targetType": "product",
+      "targetId": "prod-001",
+      "active": true
+    },
+    {
+      "id": "bnr-02",
+      "title": "Transmisión en Vivo",
+      "subtitle": "Conoce los nuevos paquetes de tratamiento",
+      "mediaType": "image",
+      "mediaUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1080&q=80",
+      "targetType": "live",
+      "targetId": "live-01",
+      "active": true
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-energia",
+      "name": "Energía y Vitalidad",
+      "icon": "bolt.fill"
+    },
+    {
+      "id": "cat-digestion",
+      "name": "Bienestar Digestivo",
+      "icon": "leaf.fill"
+    },
+    {
+      "id": "cat-inmunidad",
+      "name": "Sistema Inmune",
+      "icon": "shield.fill"
+    },
+    {
+      "id": "cat-descanso",
+      "name": "Descanso y Equilibrio",
+      "icon": "moon.stars.fill"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-001",
+      "sku": "ISM-001",
+      "name": "Vital Green Plus",
+      "categoryId": "cat-energia",
+      "price": 680.0,
+      "isFavorite": true,
+      "imageUrl": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800&q=80",
+      "shortDescription": "Mezcla botánica verde para acompañar tu energía matutina.",
+      "description": "Fórmula naturista elaborada con extractos vegetales seleccionados para complementar la alimentación diaria y favorecer una sensación de vitalidad sostenida.",
+      "benefits": [
+        "Apoya el nivel de energía natural durante el día",
+        "Rico en antioxidantes de origen vegetal",
+        "Fácil disolución y sabor agradable"
+      ],
+      "ingredients": "Espirulina orgánica, chlorella, té verde, moringa y vitamina C natural.",
+      "usage": "Disolver 1 cucharada medidora en 250 ml de agua fría por la mañana.",
+      "warnings": "Este producto no es un medicamento. Consulte a su médico si está embarazada o en lactancia."
+    },
+    {
+      "id": "prod-002",
+      "sku": "ISM-002",
+      "name": "Flora Balance Pro",
+      "categoryId": "cat-digestion",
+      "price": 750.0,
+      "isFavorite": true,
+      "imageUrl": "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=800&q=80",
+      "shortDescription": "Apoyo diario para el equilibrio y confort digestivo.",
+      "description": "Suplemento formulado con prebióticos y extractos herbales tradicionales diseñados para complementar tu bienestar digestivo.",
+      "benefits": [
+        "Favorece una digestión ligera",
+        "Complementa el equilibrio de la microbiota",
+        "Ideal para uso diario después de los alimentos"
+      ],
+      "ingredients": "Inulina de agave, jengibre, hinojo, menta y probióticos (5 mil millones UFC).",
+      "usage": "Tomar 2 cápsulas al día con el desayuno.",
+      "warnings": "Este producto no es un medicamento. Mantener fuera del alcance de los niños."
+    },
+    {
+      "id": "prod-003",
+      "sku": "ISM-003",
+      "name": "Calma Nocturna",
+      "categoryId": "cat-descanso",
+      "price": 620.0,
+      "isFavorite": false,
+      "imageUrl": "https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?w=800&q=80",
+      "shortDescription": "Extractos relajantes para cerrar tu día con tranquilidad.",
+      "description": "Combinación suave de plantas tradicionalmente utilizadas para promover la relajación antes de dormir.",
+      "benefits": [
+        "Acompaña tu rutina nocturna de descanso",
+        "Sensación de calma sin somnolencia pesada",
+        "Sin azúcares añadidos"
+      ],
+      "ingredients": "L-teanina, manzanilla, pasiflora, toronjil y citrato de magnesio.",
+      "usage": "Tomar 2 cápsulas 30 minutos antes de dormir.",
+      "warnings": "Este producto no es un medicamento."
+    }
+  ],
+  "packages": [
+    {
+      "id": "pkg-001",
+      "name": "Paquete 1 — Energía & Digestión",
+      "description": "Rutina completa de 30 días para comenzar tus mañanas con ligereza y vitalidad.",
+      "productIds": [
+        "prod-001",
+        "prod-002"
+      ],
+      "regularPrice": 1430.0,
+      "packagePrice": 1250.0,
+      "savings": 180.0
+    },
+    {
+      "id": "pkg-002",
+      "name": "Paquete 2 — Equilibrio 24 Horas",
+      "description": "Acompañamiento integral: energía en el día y descanso reparador por la noche.",
+      "productIds": [
+        "prod-001",
+        "prod-003"
+      ],
+      "regularPrice": 1300.0,
+      "packagePrice": 1150.0,
+      "savings": 150.0
+    }
+  ],
+  "cedis": [
+    {
+      "id": "cedis-cdmx",
+      "name": "CEDIS CDMX Centro",
+      "address": "Av. Insurgentes Sur 1234, Col. Del Valle, CDMX",
+      "hours": "Lun–Vie 9:00–18:00 | Sáb 9:00–14:00",
+      "phone": "55-1234-5678"
+    },
+    {
+      "id": "cedis-gdl",
+      "name": "CEDIS Guadalajara",
+      "address": "Av. Chapultepec 456, Col. Americana, Jalisco",
+      "hours": "Lun–Vie 9:00–18:00 | Sáb 9:00–14:00",
+      "phone": "33-8765-4321"
+    },
+    {
+      "id": "cedis-mty",
+      "name": "CEDIS Monterrey",
+      "address": "Av. Vasconcelos 789, San Pedro Garza García, NL",
+      "hours": "Lun–Vie 9:00–18:00",
+      "phone": "81-2345-6789"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ISM-2026-1041",
+      "customerName": "Ana López Morales",
+      "memberId": "NZ-48210",
+      "deliveryType": "cedis",
+      "cedisId": "cedis-cdmx",
+      "address": null,
+      "status": "recibido",
+      "createdAt": "2026-12-28 14:22",
+      "items": [
+        {
+          "type": "package",
+          "refId": "pkg-001",
+          "name": "Paquete 1 — Energía & Digestión",
+          "qty": 1,
+          "unitPrice": 1250.0
+        }
+      ],
+      "total": 1250.0
+    },
+    {
+      "id": "ISM-2026-1042",
+      "customerName": "Carlos Méndez Ruiz",
+      "memberId": "NZ-51003",
+      "deliveryType": "domicilio",
+      "cedisId": null,
+      "address": "Calle Durango 210, Int. 4B, Roma Norte, CDMX, C.P. 06700",
+      "status": "en_preparacion",
+      "createdAt": "2026-12-28 15:05",
+      "items": [
+        {
+          "type": "product",
+          "refId": "prod-001",
+          "name": "Vital Green Plus",
+          "qty": 2,
+          "unitPrice": 680.0
+        },
+        {
+          "type": "product",
+          "refId": "prod-003",
+          "name": "Calma Nocturna",
+          "qty": 1,
+          "unitPrice": 620.0
+        }
+      ],
+      "total": 1980.0
+    },
+    {
+      "id": "ISM-2026-1043",
+      "customerName": "Sofía Herrera Gómez",
+      "memberId": "NZ-39912",
+      "deliveryType": "cedis",
+      "cedisId": "cedis-gdl",
+      "address": null,
+      "status": "listo",
+      "createdAt": "2026-12-28 15:40",
+      "items": [
+        {
+          "type": "package",
+          "refId": "pkg-002",
+          "name": "Paquete 2 — Equilibrio 24 Horas",
+          "qty": 1,
+          "unitPrice": 1150.0
+        }
+      ],
+      "total": 1150.0
+    }
+  ]
+}
