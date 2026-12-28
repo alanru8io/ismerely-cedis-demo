@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ismerely — Studio & Portal CEDIS</title>
+  <style>
+    :root {
+      --pink: #E5418F;
+      --pink-soft: #F29EC4;
+      --bg: #F8F5F7;
+      --card: #FFFFFF;
+      --text: #171419;
+      --muted: #6C626E;
+      --border: #EAE1E6;
+      --ok: #10B981;
+      --info: #3B82F6;
+      --danger: #EF4444;
+    }
+    [data-theme="dark"] {
+      --bg: #120F14;
+      --card: #1B161E;
+      --text: #F7F2F5;
+      --muted: #A99DAC;
+      --border: #2C2431;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+    }
+    .login-brand { text-align: center; margin-bottom: 24px; }
+    .login-brand h1 { font-size: 24px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pink); }
+    .login-brand p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; font-size: 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); padding: 10px 12px;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .demo-creds {
+      margin-top: 18px; padding: 12px; border-radius: 12px; background: var(--bg);
+      border: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.6;
+    }
+    .demo-creds strong { color: var(--text); }
+    .error-msg { color: var(--danger); font-size: 12px; margin-bottom: 10px; }
+
+    /* App Shell */
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pink); }
+    .brand h1 { font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
+    .pill { font-size: 12px; color: var(--muted); background: var(--bg); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
+    .pill.role-admin { background: rgba(229,65,143,0.14); color: var(--pink); border-color: transparent; font-weight: 600; }
+    .pill.role-cedis { background: rgba(59,130,246,0.14); color: var(--info); border-color: transparent; font-weight: 600; }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 5px; }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button {
+      font-size: 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); padding: 8px 12px; cursor: pointer; font-weight: 500;
+    }
+    button.primary { background: var(--pink); color: #fff; border-color: var(--pink); font-weight: 600; }
+    button.danger { color: var(--danger); }
+    button.tab.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .stat .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat .val { font-size: 26px; font-weight: 700; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .filters { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .b-cedis { background: rgba(229,65,143,0.14); color: var(--pink); }
+    .b-domicilio { background: rgba(59,130,246,0.14); color: var(--info); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .prod-img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; background: var(--bg); }
+    .price { font-weight: 700; color: var(--pink); font-size: 15px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none !important; }
+    .status-bar { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .card-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+    /* Modal / Drawer */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(18,15,20,0.6); z-index: 50;
+      display: flex; justify-content: flex-end;
+    }
+    .drawer {
+      width: min(500px, 100%); height: 100%; background: var(--card); padding: 24px;
+      overflow-y: auto; border-left: 1px solid var(--border);
+    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <h1>Ismerely</h1>
+        <p>Acceso a Studio & Portal CEDIS</p>
+      </div>
+      <div id="loginError" class="error-msg hidden"></div>
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label>Correo electrónico</label>
+          <input id="loginEmail" type="email" placeholder="tu@correo.com" required />
+        </div>
+        <div class="field">
+          <label>Contraseña</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="primary" style="width:100%; padding:11px; margin-top:6px;">Iniciar sesión</button>
+      </form>
+      <div class="demo-creds">
+        <div><strong>Admin (Studio + Pedidos):</strong> admin@ismerely.demo / admin123</div>
+        <div><strong>CEDIS CDMX (Solo Pedidos):</strong> cdmx@ismerely.demo / cedis123</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP VIEW -->
+  <div id="appView" class="hidden">
+    <header>
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <h1>Ismerely</h1>
+        <span class="pill" id="rolePill"></span>
+        <span class="pill"><i class="live-dot" id="connDot"></i><span id="connText">En vivo • D1</span></span>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="loadAll()">Actualizar</button>
+        <button onclick="toggleTheme()">Tema</button>
+        <button onclick="logout()">Salir</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="tabs" id="tabsBar">
+        <button class="tab active" data-tab="orders" onclick="showTab('orders', this)">Pedidos CEDIS</button>
+        <button class="tab admin-only" data-tab="products" onclick="showTab('products', this)">Productos</button>
+        <button class="tab admin-only" data-tab="packages" onclick="showTab('packages', this)">Paquetes</button>
+        <button class="tab admin-only" data-tab="banners" onclick="showTab('banners', this)">Banners / Live</button>
+        <button class="tab admin-only" data-tab="cedis" onclick="showTab('cedis', this)">Sucursales CEDIS</button>
+      </div>
+
+      <div class="status-bar" id="statusBar"></div>
+      <section id="stats" class="stats"></section>
+
+      <!-- ORDERS -->
+      <section id="tab-orders" class="card">
+        <div class="filters">
+          <strong>Órdenes entrantes (Tiempo real • Cloudflare D1)</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="filterDelivery" onchange="renderOrders()" style="width:auto;">
+              <option value="all">Todas las entregas</option>
+              <option value="cedis">Recoger en CEDIS</option>
+              <option value="domicilio">Envío a domicilio</option>
+            </select>
+            <select id="filterStatus" onchange="renderOrders()" style="width:auto;">
+              <option value="all">Todos los estados</option>
+              <option value="recibido">Recibido</option>
+              <option value="en_preparacion">En preparación</option>
+              <option value="listo">Listo / En camino</option>
+              <option value="entregado">Entregado</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Cliente / ID</th>
+              <th>Entrega</th>
+              <th>Productos / Paquetes</th>
+              <th>Total</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </section>
+
+      <!-- PRODUCTS (ADMIN ONLY) -->
+      <section id="tab-products" class="hidden">
+        <div class="filters">
+          <strong>Catálogo de Productos</strong>
+          <button class="primary" onclick="openProductDrawer()">+ Nuevo producto</button>
+        </div>
+        <div class="grid" id="productsGrid"></div>
+      </section>
+
+      <!-- PACKAGES (ADMIN ONLY) -->
+      <section id="tab-packages" class="hidden">
+        <div class="grid" id="packagesGrid"></div>
+      </section>
+
+      <!-- BANNERS (ADMIN ONLY) -->
+      <section id="tab-banners" class="hidden">
+        <div class="filters">
+          <strong>Banners del Home y Lives</strong>
+          <button class="primary" onclick="openBannerDrawer()">+ Nuevo banner / Live</button>
+        </div>
+        <div class="grid" id="bannersGrid"></div>
+      </section>
+
+      <!-- CEDIS (ADMIN ONLY) -->
+      <section id="tab-cedis" class="hidden">
+        <div class="grid" id="cedisGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRODUCT DRAWER -->
+  <div id="productModal" class="modal-bg hidden">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="prodModalTitle">Nuevo producto</h2>
+        <button onclick="closeProductDrawer()">Cerrar</button>
+      </div>
+      <form onsubmit="saveProduct(event)">
+        <input type="hidden" id="p_id" />
+        <div class="field"><label>Nombre</label><input id="p_name" required /></div>
+        <div class="two">
+          <div class="field"><label>SKU</label><input id="p_sku" required /></div>
+          <div class="field"><label>Precio MXN</label><input id="p_price" type="number" step="0.01" required /></div>
+        </div>
+        <div class="field"><label>URL de imagen</label><input id="p_image" placeholder="https://..." /></div>
+        <div class="field"><label>Descripción corta</label><input id="p_short" /></div>
+        <div class="field"><label>Descripción PDP</label><textarea id="p_desc"></textarea></div>
+        <div class="field"><label>Ingredientes</label><textarea id="p_ing"></textarea></div>
+        <div class="field"><label>Modo de uso</label><input id="p_usage" /></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" onclick="closeProductDrawer()">Cancelar</button>
+          <button type="submit" class="primary">Guardar en D1</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BANNER DRAWER -->
+  <div id="bannerModal" class="modal-bg hidden">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2>Nuevo banner / Live</h2>
+        <button onclick="closeBannerDrawer()">Cerrar</button>
+      </div>
+      <form onsubmit="saveBanner(event)">
+        <div class="field"><label>Título</label><input id="b_title" required /></div>
+        <div class="field"><label>Subtítulo</label><input id="b_subtitle" /></div>
+        <div class="two">
+          <div class="field">
+            <label>Tipo de medio</label>
+            <select id="b_media_type"><option value="image">Imagen</option><option value="video">Video MP4</option></select>
+          </div>
+          <div class="field">
+            <label>Acción al tocar</label>
+            <select id="b_target_type"><option value="product">Abrir producto</option><option value="live">Abrir Live</option></select>
+          </div>
+        </div>
+        <div class="field"><label>URL de imagen o video</label><input id="b_media_url" required /></div>
+        <div class="field"><label>ID destino o URL del Live (YouTube/FB)</label><input id="b_target_id" placeholder="prod-001 o https://youtube.com/embed/..." /></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" onclick="closeBannerDrawer()">Cancelar</button>
+          <button type="submit" class="primary">Publicar en D1</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://ismerely-api.popscuro.workers.dev";
+    let currentUser = JSON.parse(localStorage.getItem("ismerely_user") || "null");
+    let state = { categories: [], products: [], packages: [], cedis: [], banners: [], orders: [] };
+
+    const statusLabels = {
+      recibido: 'Recibido',
+      en_preparacion: 'En preparación',
+      listo: 'Listo / En camino',
+      entregado: 'Entregado'
+    };
+
+    function authHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "x-role": currentUser?.role || "",
+        "x-cedis-id": currentUser?.cedis_id || ""
+      };
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      errBox.classList.add("hidden");
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errBox.textContent = data.error || "Credenciales inválidas";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        currentUser = data.user;
+        localStorage.setItem("ismerely_user", JSON.stringify(currentUser));
+        initApp();
+      } catch (err) {
+        errBox.textContent = "Error de conexión: " + err.message;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("ismerely_user");
+      currentUser = null;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function initApp() {
+      if (!currentUser) {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        return;
+      }
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      const pill = document.getElementById("rolePill");
+      const isAdmin = currentUser.role === "admin";
+      pill.textContent = isAdmin ? "Admin • Studio + CEDIS" : `CEDIS • ${currentUser.name}`;
+      pill.className = "pill " + (isAdmin ? "role-admin" : "role-cedis");
+
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.classList.toggle("hidden", !isAdmin);
+      });
+      loadAll();
+    }
+
+    function showTab(name, btn) {
+      ['orders','products','packages','banners','cedis'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function cedisName(id) {
+      const c = state.cedis.find(x => x.id === id);
+      return c ? c.name : (id || 'CEDIS');
+    }
+
+    async function loadAll() {
+      const dot = document.getElementById('connDot');
+      const txt = document.getElementById('connText');
+      const bar = document.getElementById('statusBar');
+      try {
+        txt.textContent = 'Sincronizando...';
+        const [catRes, ordRes] = await Promise.all([
+          fetch(`${API_BASE}/api/catalog`, { headers: authHeaders() }),
+          fetch(`${API_BASE}/api/orders`, { headers: authHeaders() })
+        ]);
+        const catData = await catRes.json();
+        const ordData = await ordRes.json();
+        state = { ...catData, orders: ordData.orders || [] };
+        dot.style.background = 'var(--ok)';
+        txt.textContent = 'En vivo • D1';
+        bar.textContent = `Sesión: ${currentUser.email} • Última sincronización: ${new Date().toLocaleTimeString('es-MX')}`;
+        renderStats();
+        renderOrders();
+        renderProducts();
+        renderPackages();
+        renderBanners();
+        renderCedis();
+      } catch (err) {
+        dot.style.background = 'var(--danger)';
+        txt.textContent = 'Sin conexión';
+        bar.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      await fetch(`${API_BASE}/api/orders/${encodeURIComponent(orderId)}`, {
+        method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ status: newStatus })
+      });
+      loadAll();
+    }
+
+    function renderStats() {
+      const totalOrders = state.orders.length;
+      const cedisCount = state.orders.filter(o => o.delivery_type === 'cedis').length;
+      const domCount = state.orders.filter(o => o.delivery_type === 'domicilio').length;
+      const totalMXN = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><div class="label">Pedidos visibles</div><div class="val">${totalOrders}</div></div>
+        <div class="stat"><div class="label">Recolección en CEDIS</div><div class="val">${cedisCount}</div></div>
+        <div class="stat"><div class="label">Envío a domicilio</div><div class="val">${domCount}</div></div>
+        <div class="stat"><div class="label">Monto total</div><div class="val">$${totalMXN.toLocaleString('es-MX')}</div></div>
+      `;
+    }
+
+    function parseItems(itemsJson) {
+      try { return typeof itemsJson === 'string' ? JSON.parse(itemsJson) : (itemsJson || []); }
+      catch { return []; }
+    }
+
+    function renderOrders() {
+      const dFilter = document.getElementById('filterDelivery').value;
+      const sFilter = document.getElementById('filterStatus').value;
+      const rows = state.orders.filter(o =>
+        (dFilter === 'all' || o.delivery_type === dFilter) &&
+        (sFilter === 'all' || o.status === sFilter)
+      );
+      document.getElementById('ordersBody').innerHTML = rows.map(o => {
+        const items = parseItems(o.items_json);
+        return `
+        <tr>
+          <td><strong>${o.id}</strong><div class="muted">${o.created_at || ''}</div></td>
+          <td><strong>${o.customer_name}</strong><div class="muted">ID: ${o.member_id || 'N/A'}</div></td>
+          <td>
+            <span class="badge ${o.delivery_type === 'cedis' ? 'b-cedis' : 'b-domicilio'}">
+              ${o.delivery_type === 'cedis' ? 'Recoger en CEDIS' : 'Envío a domicilio'}
+            </span>
+            <div class="muted" style="margin-top:4px;">${o.delivery_type === 'cedis' ? cedisName(o.cedis_id) : (o.address || '')}</div>
+          </td>
+          <td>${items.map(i => `<div>${i.qty}× ${i.name}</div>`).join('')}</td>
+          <td><span class="price">$${Number(o.total || 0).toLocaleString('es-MX')}</span></td>
+          <td>
+            <select onchange="updateOrderStatus('${o.id}', this.value)" style="width:auto;">
+              ${Object.entries(statusLabels).map(([k, v]) =>
+                `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`
+              ).join('')}
+            </select>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderProducts() {
+      document.getElementById('productsGrid').innerHTML = (state.products || []).map(p => `
+        <div class="card">
+          <img class="prod-img" src="${p.image_url || ''}" alt="${p.name}" />
+          <div class="muted">${p.sku}</div>
+          <h3 style="margin:4px 0;">${p.name}</h3>
+          <p class="muted" style="margin-bottom:8px;">${p.short_description || ''}</p>
+          <div class="price">$${Number(p.price || 0).toLocaleString('es-MX')} MXN</div>
+          <div class="card-actions">
+            <button onclick='editProduct(${JSON.stringify(p).replace(/'/g, "&apos;")})'>Editar</button>
+            <button class="danger" onclick="deleteProduct('${p.id}')">Ocultar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductDrawer() {
+      document.getElementById("prodModalTitle").textContent = "Nuevo producto";
+      ["p_id","p_name","p_sku","p_price","p_image","p_short","p_desc","p_ing","p_usage"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("productModal").classList.remove("hidden");
+    }
+    function editProduct(p) {
+      document.getElementById("prodModalTitle").textContent = "Editar producto";
+      document.getElementById("p_id").value = p.id;
+      document.getElementById("p_name").value = p.name || "";
+      document.getElementById("p_sku").value = p.sku || "";
+      document.getElementById("p_price").value = p.price || 0;
+      document.getElementById("p_image").value = p.image_url || "";
+      document.getElementById("p_short").value = p.short_description || "";
+      document.getElementById("p_desc").value = p.description || "";
+      document.getElementById("p_ing").value = p.ingredients || "";
+      document.getElementById("p_usage").value = p.usage || "";
+      document.getElementById("productModal").classList.remove("hidden");
+    }
+    function closeProductDrawer() { document.getElementById("productModal").classList.add("hidden"); }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const body = {
+        id: document.getElementById("p_id").value || undefined,
+        name: document.getElementById("p_name").value,
+        sku: document.getElementById("p_sku").value,
+        price: Number(document.getElementById("p_price").value),
+        image_url: document.getElementById("p_image").value,
+        short_description: document.getElementById("p_short").value,
+        description: document.getElementById("p_desc").value,
+        ingredients: document.getElementById("p_ing").value,
+        usage: document.getElementById("p_usage").value
+      };
+      const res = await fetch(`${API_BASE}/api/products`, {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(body)
+      });
+      if (!res.ok) return alert("No autorizado o error al guardar.");
+      closeProductDrawer();
+      loadAll();
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("¿Ocultar este producto del catálogo?")) return;
+      await fetch(`${API_BASE}/api/products/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
+      loadAll();
+    }
+
+    function openBannerDrawer() { document.getElementById("bannerModal").classList.remove("hidden"); }
+    function closeBannerDrawer() { document.getElementById("bannerModal").classList.add("hidden"); }
+    async function saveBanner(e) {
+      e.preventDefault();
+      const body = {
+        title: document.getElementById("b_title").value,
+        subtitle: document.getElementById("b_subtitle").value,
+        media_type: document.getElementById("b_media_type").value,
+        target_type: document.getElementById("b_target_type").value,
+        media_url: document.getElementById("b_media_url").value,
+        target_id: document.getElementById("b_target_id").value
+      };
+      const res = await fetch(`${API_BASE}/api/banners`, {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(body)
+      });
+      if (!res.ok) return alert("No autorizado o error al guardar banner.");
+      closeBannerDrawer();
+      loadAll();
+    }
+
+    function renderPackages() {
+      document.getElementById('packagesGrid').innerHTML = (state.packages || []).map(pkg => `
+        <div class="card">
+          <h3 style="margin-bottom:6px;">${pkg.name}</h3>
+          <p class="muted" style="margin-bottom:10px;">${pkg.description || ''}</p>
+          <div class="muted" style="text-decoration:line-through;">Regular: $${Number(pkg.regular_price || 0).toLocaleString('es-MX')}</div>
+          <div class="price">Paquete: $${Number(pkg.package_price || 0).toLocaleString('es-MX')} MXN</div>
+        </div>
+      `).join('');
+    }
+
+    function renderBanners() {
+      document.getElementById('bannersGrid').innerHTML = (state.banners || []).length
+        ? state.banners.map(b => `
+          <div class="card">
+            <img class="prod-img" src="${b.media_url}" alt="${b.title}" />
+            <div class="muted">${b.media_type} → ${b.target_type}</div>
+            <h3 style="margin:4px 0;">${b.title}</h3>
+            <p class="muted">${b.subtitle || ''}</p>
+          </div>`).join('')
+        : '<div class="card muted">Aún no hay banners. Crea el primero con "+ Nuevo banner / Live".</div>';
+    }
+
+    function renderCedis() {
+      document.getElementById('cedisGrid').innerHTML = (state.cedis || []).map(c => `
+        <div class="card">
+          <h3 style="margin-bottom:6px;">${c.name}</h3>
+          <p class="muted" style="margin-bottom:6px;">${c.address}</p>
+          <div class="muted">${c.hours || ''}</div>
+          <div class="muted" style="margin-top:4px;">Tel: ${c.phone || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
