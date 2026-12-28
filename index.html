@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ismerely CEDIS — Panel de Pedidos y Catálogo (En Vivo)</title>
+  <style>
+    :root {
+      --pink: #E5418F;
+      --pink-soft: #F29EC4;
+      --bg: #F8F5F7;
+      --card: #FFFFFF;
+      --text: #171419;
+      --muted: #6C626E;
+      --border: #EAE1E6;
+      --ok: #10B981;
+      --warn: #F59E0B;
+      --info: #3B82F6;
+    }
+    [data-theme="dark"] {
+      --bg: #120F14;
+      --card: #1B161E;
+      --text: #F7F2F5;
+      --muted: #A99DAC;
+      --border: #2C2431;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pink); }
+    .brand h1 { font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
+    .brand span { font-size: 12px; color: var(--muted); background: var(--bg); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 5px; }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    button, select {
+      font-size: 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); padding: 8px 12px; cursor: pointer;
+    }
+    button.primary { background: var(--pink); color: #fff; border-color: var(--pink); font-weight: 600; }
+    button.tab.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .stat .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat .val { font-size: 26px; font-weight: 700; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .filters { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .b-cedis { background: rgba(229,65,143,0.14); color: var(--pink); }
+    .b-domicilio { background: rgba(59,130,246,0.14); color: var(--info); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .prod-img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; background: var(--bg); }
+    .price { font-weight: 700; color: var(--pink); font-size: 15px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none; }
+    .status-bar { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    @media (max-width: 720px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; padding: 10px; }
+      td { border: none; padding: 6px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <h1>Ismerely</h1>
+      <span><i class="live-dot" id="connDot"></i><span id="connText" style="border:none;padding:0;background:none;">Conectando...</span></span>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="loadAll()">Actualizar</button>
+      <button onclick="exportJson()">Exportar JSON</button>
+      <button onclick="toggleTheme()">Tema Claro/Oscuro</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('orders', this)">Pedidos CEDIS</button>
+      <button class="tab" onclick="showTab('products', this)">Catálogo</button>
+      <button class="tab" onclick="showTab('packages', this)">Paquetes</button>
+      <button class="tab" onclick="showTab('cedis', this)">Sucursales CEDIS</button>
+    </div>
+
+    <div class="status-bar" id="statusBar"></div>
+    <section id="stats" class="stats"></section>
+
+    <section id="tab-orders" class="card">
+      <div class="filters">
+        <strong>Órdenes entrantes (Tiempo real • Cloudflare D1)</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="filterDelivery" onchange="renderOrders()">
+            <option value="all">Todas las entregas</option>
+            <option value="cedis">Recoger en CEDIS</option>
+            <option value="domicilio">Envío a domicilio</option>
+          </select>
+          <select id="filterStatus" onchange="renderOrders()">
+            <option value="all">Todos los estados</option>
+            <option value="recibido">Recibido</option>
+            <option value="en_preparacion">En preparación</option>
+            <option value="listo">Listo / En camino</option>
+            <option value="entregado">Entregado</option>
+          </select>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Cliente / ID</th>
+            <th>Entrega</th>
+            <th>Productos / Paquetes</th>
+            <th>Total</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </section>
+
+    <section id="tab-products" class="hidden">
+      <div class="grid" id="productsGrid"></div>
+    </section>
+
+    <section id="tab-packages" class="hidden">
+      <div class="grid" id="packagesGrid"></div>
+    </section>
+
+    <section id="tab-cedis" class="hidden">
+      <div class="grid" id="cedisGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = "https://ismerely-api.popscuro.workers.dev";
+    let state = { categories: [], products: [], packages: [], cedis: [], banners: [], orders: [] };
+
+    const statusLabels = {
+      recibido: 'Recibido',
+      en_preparacion: 'En preparación',
+      listo: 'Listo / En camino',
+      entregado: 'Entregado'
+    };
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    }
+
+    function showTab(name, btn) {
+      ['orders','products','packages','cedis'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function cedisName(id) {
+      const c = state.cedis.find(x => x.id === id);
+      return c ? c.name : (id || 'CEDIS');
+    }
+
+    async function loadAll() {
+      const dot = document.getElementById('connDot');
+      const txt = document.getElementById('connText');
+      const bar = document.getElementById('statusBar');
+      try {
+        txt.textContent = 'Sincronizando...';
+        const [catRes, ordRes] = await Promise.all([
+          fetch(`${API_BASE}/api/catalog`),
+          fetch(`${API_BASE}/api/orders`)
+        ]);
+        if (!catRes.ok || !ordRes.ok) throw new Error('Error al consultar la API');
+        const catData = await catRes.json();
+        const ordData = await ordRes.json();
+        state = { ...catData, orders: ordData.orders || [] };
+        dot.style.background = 'var(--ok)';
+        txt.textContent = 'En vivo • D1';
+        bar.textContent = `Última sincronización: ${new Date().toLocaleTimeString('es-MX')}`;
+        renderStats();
+        renderOrders();
+        renderProducts();
+        renderPackages();
+        renderCedis();
+      } catch (err) {
+        dot.style.background = '#EF4444';
+        txt.textContent = 'Sin conexión';
+        bar.textContent = `Error conectando a ${API_BASE}: ${err.message}`;
+      }
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      try {
+        const res = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(orderId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (!res.ok) throw new Error('No se pudo actualizar');
+        const ord = state.orders.find(o => o.id === orderId);
+        if (ord) ord.status = newStatus;
+        document.getElementById('statusBar').textContent = `Pedido ${orderId} actualizado a "${statusLabels[newStatus]}" en Cloudflare D1.`;
+        renderStats();
+        renderOrders();
+      } catch (err) {
+        alert('Error actualizando pedido: ' + err.message);
+      }
+    }
+
+    function renderStats() {
+      const totalOrders = state.orders.length;
+      const cedisCount = state.orders.filter(o => o.delivery_type === 'cedis').length;
+      const domCount = state.orders.filter(o => o.delivery_type === 'domicilio').length;
+      const totalMXN = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><div class="label">Pedidos totales</div><div class="val">${totalOrders}</div></div>
+        <div class="stat"><div class="label">Recolección en CEDIS</div><div class="val">${cedisCount}</div></div>
+        <div class="stat"><div class="label">Envío a domicilio</div><div class="val">${domCount}</div></div>
+        <div class="stat"><div class="label">Monto total</div><div class="val">$${totalMXN.toLocaleString('es-MX')}</div></div>
+      `;
+    }
+
+    function parseItems(itemsJson) {
+      try { return typeof itemsJson === 'string' ? JSON.parse(itemsJson) : (itemsJson || []); }
+      catch { return []; }
+    }
+
+    function renderOrders() {
+      const dFilter = document.getElementById('filterDelivery').value;
+      const sFilter = document.getElementById('filterStatus').value;
+      const rows = state.orders.filter(o =>
+        (dFilter === 'all' || o.delivery_type === dFilter) &&
+        (sFilter === 'all' || o.status === sFilter)
+      );
+      document.getElementById('ordersBody').innerHTML = rows.map(o => {
+        const items = parseItems(o.items_json);
+        return `
+        <tr>
+          <td><strong>${o.id}</strong><div class="muted">${o.created_at || ''}</div></td>
+          <td><strong>${o.customer_name}</strong><div class="muted">ID: ${o.member_id || 'N/A'}</div></td>
+          <td>
+            <span class="badge ${o.delivery_type === 'cedis' ? 'b-cedis' : 'b-domicilio'}">
+              ${o.delivery_type === 'cedis' ? 'Recoger en CEDIS' : 'Envío a domicilio'}
+            </span>
+            <div class="muted" style="margin-top:4px;">${o.delivery_type === 'cedis' ? cedisName(o.cedis_id) : (o.address || '')}</div>
+          </td>
+          <td>${items.map(i => `<div>${i.qty}× ${i.name}</div>`).join('')}</td>
+          <td><span class="price">$${Number(o.total || 0).toLocaleString('es-MX')}</span></td>
+          <td>
+            <select onchange="updateOrderStatus('${o.id}', this.value)">
+              ${Object.entries(statusLabels).map(([k, v]) =>
+                `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`
+              ).join('')}
+            </select>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderProducts() {
+      document.getElementById('productsGrid').innerHTML = state.products.map(p => `
+        <div class="card">
+          <img class="prod-img" src="${p.image_url}" alt="${p.name}" />
+          <div class="muted">${p.sku}</div>
+          <h3 style="margin:4px 0;">${p.name}</h3>
+          <p class="muted" style="margin-bottom:8px;">${p.short_description || ''}</p>
+          <div class="price">$${Number(p.price || 0).toLocaleString('es-MX')} MXN</div>
+        </div>
+      `).join('');
+    }
+
+    function renderPackages() {
+      document.getElementById('packagesGrid').innerHTML = state.packages.map(pkg => `
+        <div class="card">
+          <h3 style="margin-bottom:6px;">${pkg.name}</h3>
+          <p class="muted" style="margin-bottom:10px;">${pkg.description || ''}</p>
+          <div class="muted" style="text-decoration:line-through;">Regular: $${Number(pkg.regular_price || 0).toLocaleString('es-MX')}</div>
+          <div class="price">Paquete: $${Number(pkg.package_price || 0).toLocaleString('es-MX')} MXN (Ahorro $${pkg.savings})</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCedis() {
+      document.getElementById('cedisGrid').innerHTML = state.cedis.map(c => `
+        <div class="card">
+          <h3 style="margin-bottom:6px;">${c.name}</h3>
+          <p class="muted" style="margin-bottom:6px;">${c.address}</p>
+          <div class="muted">${c.hours || ''}</div>
+          <div class="muted" style="margin-top:4px;">Tel: ${c.phone || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ismerely-live-export.json';
+      a.click();
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>
