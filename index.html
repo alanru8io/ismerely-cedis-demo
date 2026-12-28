@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ismerely CEDIS — Panel de Pedidos y Catálogo</title>
+  <title>Ismerely CEDIS — Panel de Pedidos y Catálogo (En Vivo)</title>
   <style>
     :root {
       --pink: #E5418F;
@@ -29,12 +29,13 @@
     header {
       background: var(--card); border-bottom: 1px solid var(--border);
       padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 10;
+      position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pink); }
     .brand h1 { font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
     .brand span { font-size: 12px; color: var(--muted); background: var(--bg); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 5px; }
     .actions { display: flex; gap: 8px; align-items: center; }
     button, select {
       font-size: 13px; border-radius: 10px; border: 1px solid var(--border);
@@ -45,21 +46,15 @@
     .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .stat {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
-    }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
     .stat .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .stat .val { font-size: 26px; font-weight: 700; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
     .filters { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
     th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
     .b-cedis { background: rgba(229,65,143,0.14); color: var(--pink); }
     .b-domicilio { background: rgba(59,130,246,0.14); color: var(--info); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
@@ -67,6 +62,7 @@
     .price { font-weight: 700; color: var(--pink); font-size: 15px; }
     .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none; }
+    .status-bar { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
     @media (max-width: 720px) {
       table, thead, tbody, th, td, tr { display: block; }
       thead { display: none; }
@@ -80,9 +76,10 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <h1>Ismerely</h1>
-      <span>Portal CEDIS • Demo</span>
+      <span><i class="live-dot" id="connDot"></i><span id="connText" style="border:none;padding:0;background:none;">Conectando...</span></span>
     </div>
     <div class="actions">
+      <button class="primary" onclick="loadAll()">Actualizar</button>
       <button onclick="exportJson()">Exportar JSON</button>
       <button onclick="toggleTheme()">Tema Claro/Oscuro</button>
     </div>
@@ -96,11 +93,12 @@
       <button class="tab" onclick="showTab('cedis', this)">Sucursales CEDIS</button>
     </div>
 
+    <div class="status-bar" id="statusBar"></div>
     <section id="stats" class="stats"></section>
 
     <section id="tab-orders" class="card">
       <div class="filters">
-        <strong>Órdenes entrantes</strong>
+        <strong>Órdenes entrantes (Tiempo real • Cloudflare D1)</strong>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <select id="filterDelivery" onchange="renderOrders()">
             <option value="all">Todas las entregas</option>
@@ -145,8 +143,8 @@
   </main>
 
   <script>
-    const INITIAL_DATA = {"meta": {"brand": "ismerely", "version": "1.0.0", "currency": "MXN", "updatedAt": "2026-12-28T16:00:00Z"}, "live": {"active": true, "title": "Lanzamiento de Línea Bienestar 2027", "platform": "youtube", "url": "https://www.youtube.com/embed/jfKfPfyJRdk", "scheduledAt": "2026-12-28T19:00:00Z"}, "banners": [{"id": "bnr-01", "title": "Descubre tu Bienestar", "subtitle": "Suplementos naturistas para tu rutina diaria", "mediaType": "image", "mediaUrl": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=1080&q=80", "targetType": "product", "targetId": "prod-001", "active": true}, {"id": "bnr-02", "title": "Transmisión en Vivo", "subtitle": "Conoce los nuevos paquetes de tratamiento", "mediaType": "image", "mediaUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1080&q=80", "targetType": "live", "targetId": "live-01", "active": true}], "categories": [{"id": "cat-energia", "name": "Energía y Vitalidad", "icon": "bolt.fill"}, {"id": "cat-digestion", "name": "Bienestar Digestivo", "icon": "leaf.fill"}, {"id": "cat-inmunidad", "name": "Sistema Inmune", "icon": "shield.fill"}, {"id": "cat-descanso", "name": "Descanso y Equilibrio", "icon": "moon.stars.fill"}], "products": [{"id": "prod-001", "sku": "ISM-001", "name": "Vital Green Plus", "categoryId": "cat-energia", "price": 680.0, "isFavorite": true, "imageUrl": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800&q=80", "shortDescription": "Mezcla botánica verde para acompañar tu energía matutina.", "description": "Fórmula naturista elaborada con extractos vegetales seleccionados para complementar la alimentación diaria y favorecer una sensación de vitalidad sostenida.", "benefits": ["Apoya el nivel de energía natural durante el día", "Rico en antioxidantes de origen vegetal", "Fácil disolución y sabor agradable"], "ingredients": "Espirulina orgánica, chlorella, té verde, moringa y vitamina C natural.", "usage": "Disolver 1 cucharada medidora en 250 ml de agua fría por la mañana.", "warnings": "Este producto no es un medicamento. Consulte a su médico si está embarazada o en lactancia."}, {"id": "prod-002", "sku": "ISM-002", "name": "Flora Balance Pro", "categoryId": "cat-digestion", "price": 750.0, "isFavorite": true, "imageUrl": "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=800&q=80", "shortDescription": "Apoyo diario para el equilibrio y confort digestivo.", "description": "Suplemento formulado con prebióticos y extractos herbales tradicionales diseñados para complementar tu bienestar digestivo.", "benefits": ["Favorece una digestión ligera", "Complementa el equilibrio de la microbiota", "Ideal para uso diario después de los alimentos"], "ingredients": "Inulina de agave, jengibre, hinojo, menta y probióticos (5 mil millones UFC).", "usage": "Tomar 2 cápsulas al día con el desayuno.", "warnings": "Este producto no es un medicamento. Mantener fuera del alcance de los niños."}, {"id": "prod-003", "sku": "ISM-003", "name": "Calma Nocturna", "categoryId": "cat-descanso", "price": 620.0, "isFavorite": false, "imageUrl": "https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?w=800&q=80", "shortDescription": "Extractos relajantes para cerrar tu día con tranquilidad.", "description": "Combinación suave de plantas tradicionalmente utilizadas para promover la relajación antes de dormir.", "benefits": ["Acompaña tu rutina nocturna de descanso", "Sensación de calma sin somnolencia pesada", "Sin azúcares añadidos"], "ingredients": "L-teanina, manzanilla, pasiflora, toronjil y citrato de magnesio.", "usage": "Tomar 2 cápsulas 30 minutos antes de dormir.", "warnings": "Este producto no es un medicamento."}], "packages": [{"id": "pkg-001", "name": "Paquete 1 — Energía & Digestión", "description": "Rutina completa de 30 días para comenzar tus mañanas con ligereza y vitalidad.", "productIds": ["prod-001", "prod-002"], "regularPrice": 1430.0, "packagePrice": 1250.0, "savings": 180.0}, {"id": "pkg-002", "name": "Paquete 2 — Equilibrio 24 Horas", "description": "Acompañamiento integral: energía en el día y descanso reparador por la noche.", "productIds": ["prod-001", "prod-003"], "regularPrice": 1300.0, "packagePrice": 1150.0, "savings": 150.0}], "cedis": [{"id": "cedis-cdmx", "name": "CEDIS CDMX Centro", "address": "Av. Insurgentes Sur 1234, Col. Del Valle, CDMX", "hours": "Lun–Vie 9:00–18:00 | Sáb 9:00–14:00", "phone": "55-1234-5678"}, {"id": "cedis-gdl", "name": "CEDIS Guadalajara", "address": "Av. Chapultepec 456, Col. Americana, Jalisco", "hours": "Lun–Vie 9:00–18:00 | Sáb 9:00–14:00", "phone": "33-8765-4321"}, {"id": "cedis-mty", "name": "CEDIS Monterrey", "address": "Av. Vasconcelos 789, San Pedro Garza García, NL", "hours": "Lun–Vie 9:00–18:00", "phone": "81-2345-6789"}], "orders": [{"id": "ISM-2026-1041", "customerName": "Ana López Morales", "memberId": "NZ-48210", "deliveryType": "cedis", "cedisId": "cedis-cdmx", "address": null, "status": "recibido", "createdAt": "2026-12-28 14:22", "items": [{"type": "package", "refId": "pkg-001", "name": "Paquete 1 — Energía & Digestión", "qty": 1, "unitPrice": 1250.0}], "total": 1250.0}, {"id": "ISM-2026-1042", "customerName": "Carlos Méndez Ruiz", "memberId": "NZ-51003", "deliveryType": "domicilio", "cedisId": null, "address": "Calle Durango 210, Int. 4B, Roma Norte, CDMX, C.P. 06700", "status": "en_preparacion", "createdAt": "2026-12-28 15:05", "items": [{"type": "product", "refId": "prod-001", "name": "Vital Green Plus", "qty": 2, "unitPrice": 680.0}, {"type": "product", "refId": "prod-003", "name": "Calma Nocturna", "qty": 1, "unitPrice": 620.0}], "total": 1980.0}, {"id": "ISM-2026-1043", "customerName": "Sofía Herrera Gómez", "memberId": "NZ-39912", "deliveryType": "cedis", "cedisId": "cedis-gdl", "address": null, "status": "listo", "createdAt": "2026-12-28 15:40", "items": [{"type": "package", "refId": "pkg-002", "name": "Paquete 2 — Equilibrio 24 Horas", "qty": 1, "unitPrice": 1150.0}], "total": 1150.0}]};
-    let state = JSON.parse(localStorage.getItem('ismerely_cedis_demo')) || INITIAL_DATA;
+    const API_BASE = "https://ismerely-api.popscuro.workers.dev";
+    let state = { categories: [], products: [], packages: [], cedis: [], banners: [], orders: [] };
 
     const statusLabels = {
       recibido: 'Recibido',
@@ -154,8 +152,6 @@
       listo: 'Listo / En camino',
       entregado: 'Entregado'
     };
-
-    function save() { localStorage.setItem('ismerely_cedis_demo', JSON.stringify(state)); }
 
     function toggleTheme() {
       const cur = document.documentElement.getAttribute('data-theme');
@@ -172,19 +168,61 @@
 
     function cedisName(id) {
       const c = state.cedis.find(x => x.id === id);
-      return c ? c.name : 'CEDIS';
+      return c ? c.name : (id || 'CEDIS');
     }
 
-    function updateOrderStatus(orderId, newStatus) {
-      const ord = state.orders.find(o => o.id === orderId);
-      if (ord) { ord.status = newStatus; save(); renderStats(); renderOrders(); }
+    async function loadAll() {
+      const dot = document.getElementById('connDot');
+      const txt = document.getElementById('connText');
+      const bar = document.getElementById('statusBar');
+      try {
+        txt.textContent = 'Sincronizando...';
+        const [catRes, ordRes] = await Promise.all([
+          fetch(`${API_BASE}/api/catalog`),
+          fetch(`${API_BASE}/api/orders`)
+        ]);
+        if (!catRes.ok || !ordRes.ok) throw new Error('Error al consultar la API');
+        const catData = await catRes.json();
+        const ordData = await ordRes.json();
+        state = { ...catData, orders: ordData.orders || [] };
+        dot.style.background = 'var(--ok)';
+        txt.textContent = 'En vivo • D1';
+        bar.textContent = `Última sincronización: ${new Date().toLocaleTimeString('es-MX')}`;
+        renderStats();
+        renderOrders();
+        renderProducts();
+        renderPackages();
+        renderCedis();
+      } catch (err) {
+        dot.style.background = '#EF4444';
+        txt.textContent = 'Sin conexión';
+        bar.textContent = `Error conectando a ${API_BASE}: ${err.message}`;
+      }
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      try {
+        const res = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(orderId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (!res.ok) throw new Error('No se pudo actualizar');
+        const ord = state.orders.find(o => o.id === orderId);
+        if (ord) ord.status = newStatus;
+        document.getElementById('statusBar').textContent = `Pedido ${orderId} actualizado a "${statusLabels[newStatus]}" en Cloudflare D1.`;
+        renderStats();
+        renderOrders();
+      } catch (err) {
+        alert('Error actualizando pedido: ' + err.message);
+      }
     }
 
     function renderStats() {
       const totalOrders = state.orders.length;
-      const cedisCount = state.orders.filter(o => o.deliveryType === 'cedis').length;
-      const domCount = state.orders.filter(o => o.deliveryType === 'domicilio').length;
-      const totalMXN = state.orders.reduce((s, o) => s + o.total, 0);
+      const cedisCount = state.orders.filter(o => o.delivery_type === 'cedis').length;
+      const domCount = state.orders.filter(o => o.delivery_type === 'domicilio').length;
+      const totalMXN = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
       document.getElementById('stats').innerHTML = `
         <div class="stat"><div class="label">Pedidos totales</div><div class="val">${totalOrders}</div></div>
         <div class="stat"><div class="label">Recolección en CEDIS</div><div class="val">${cedisCount}</div></div>
@@ -193,25 +231,32 @@
       `;
     }
 
+    function parseItems(itemsJson) {
+      try { return typeof itemsJson === 'string' ? JSON.parse(itemsJson) : (itemsJson || []); }
+      catch { return []; }
+    }
+
     function renderOrders() {
       const dFilter = document.getElementById('filterDelivery').value;
       const sFilter = document.getElementById('filterStatus').value;
       const rows = state.orders.filter(o =>
-        (dFilter === 'all' || o.deliveryType === dFilter) &&
+        (dFilter === 'all' || o.delivery_type === dFilter) &&
         (sFilter === 'all' || o.status === sFilter)
       );
-      document.getElementById('ordersBody').innerHTML = rows.map(o => `
+      document.getElementById('ordersBody').innerHTML = rows.map(o => {
+        const items = parseItems(o.items_json);
+        return `
         <tr>
-          <td><strong>${o.id}</strong><div class="muted">${o.createdAt}</div></td>
-          <td><strong>${o.customerName}</strong><div class="muted">ID: ${o.memberId}</div></td>
+          <td><strong>${o.id}</strong><div class="muted">${o.created_at || ''}</div></td>
+          <td><strong>${o.customer_name}</strong><div class="muted">ID: ${o.member_id || 'N/A'}</div></td>
           <td>
-            <span class="badge ${o.deliveryType === 'cedis' ? 'b-cedis' : 'b-domicilio'}">
-              ${o.deliveryType === 'cedis' ? 'Recoger en CEDIS' : 'Envío a domicilio'}
+            <span class="badge ${o.delivery_type === 'cedis' ? 'b-cedis' : 'b-domicilio'}">
+              ${o.delivery_type === 'cedis' ? 'Recoger en CEDIS' : 'Envío a domicilio'}
             </span>
-            <div class="muted" style="margin-top:4px;">${o.deliveryType === 'cedis' ? cedisName(o.cedisId) : o.address}</div>
+            <div class="muted" style="margin-top:4px;">${o.delivery_type === 'cedis' ? cedisName(o.cedis_id) : (o.address || '')}</div>
           </td>
-          <td>${o.items.map(i => `<div>${i.qty}× ${i.name}</div>`).join('')}</td>
-          <td><span class="price">$${o.total.toLocaleString('es-MX')}</span></td>
+          <td>${items.map(i => `<div>${i.qty}× ${i.name}</div>`).join('')}</td>
+          <td><span class="price">$${Number(o.total || 0).toLocaleString('es-MX')}</span></td>
           <td>
             <select onchange="updateOrderStatus('${o.id}', this.value)">
               ${Object.entries(statusLabels).map(([k, v]) =>
@@ -219,18 +264,18 @@
               ).join('')}
             </select>
           </td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
     }
 
     function renderProducts() {
       document.getElementById('productsGrid').innerHTML = state.products.map(p => `
         <div class="card">
-          <img class="prod-img" src="${p.imageUrl}" alt="${p.name}" />
+          <img class="prod-img" src="${p.image_url}" alt="${p.name}" />
           <div class="muted">${p.sku}</div>
           <h3 style="margin:4px 0;">${p.name}</h3>
-          <p class="muted" style="margin-bottom:8px;">${p.shortDescription}</p>
-          <div class="price">$${p.price.toLocaleString('es-MX')} MXN</div>
+          <p class="muted" style="margin-bottom:8px;">${p.short_description || ''}</p>
+          <div class="price">$${Number(p.price || 0).toLocaleString('es-MX')} MXN</div>
         </div>
       `).join('');
     }
@@ -239,9 +284,9 @@
       document.getElementById('packagesGrid').innerHTML = state.packages.map(pkg => `
         <div class="card">
           <h3 style="margin-bottom:6px;">${pkg.name}</h3>
-          <p class="muted" style="margin-bottom:10px;">${pkg.description}</p>
-          <div class="muted" style="text-decoration:line-through;">Regular: $${pkg.regularPrice.toLocaleString('es-MX')}</div>
-          <div class="price">Paquete: $${pkg.packagePrice.toLocaleString('es-MX')} MXN (Ahorro $${pkg.savings})</div>
+          <p class="muted" style="margin-bottom:10px;">${pkg.description || ''}</p>
+          <div class="muted" style="text-decoration:line-through;">Regular: $${Number(pkg.regular_price || 0).toLocaleString('es-MX')}</div>
+          <div class="price">Paquete: $${Number(pkg.package_price || 0).toLocaleString('es-MX')} MXN (Ahorro $${pkg.savings})</div>
         </div>
       `).join('');
     }
@@ -251,8 +296,8 @@
         <div class="card">
           <h3 style="margin-bottom:6px;">${c.name}</h3>
           <p class="muted" style="margin-bottom:6px;">${c.address}</p>
-          <div class="muted">${c.hours}</div>
-          <div class="muted" style="margin-top:4px;">Tel: ${c.phone}</div>
+          <div class="muted">${c.hours || ''}</div>
+          <div class="muted" style="margin-top:4px;">Tel: ${c.phone || ''}</div>
         </div>
       `).join('');
     }
@@ -261,15 +306,11 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'ismerely-data.json';
+      a.download = 'ismerely-live-export.json';
       a.click();
     }
 
-    renderStats();
-    renderOrders();
-    renderProducts();
-    renderPackages();
-    renderCedis();
+    loadAll();
   </script>
 </body>
 </html>
